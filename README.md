@@ -39,6 +39,7 @@ or any conversation data.
 | [docs/architecture.md](docs/architecture.md) | System overview, components, data flows |
 | [docs/hub.md](docs/hub.md) | Message hub, doorbell, scheduled bells, review queue |
 | [docs/memory.md](docs/memory.md) | Per-agent vector memory, hybrid recall, nightly dreaming |
+| [docs/recall.md](docs/recall.md) | How recall works: ingest, hooks, hybrid search, promotion rules (reference implementation) |
 | [docs/session-watchdog.md](docs/session-watchdog.md) | Detecting and recovering archived agent sessions |
 | [docs/safety-model.md](docs/safety-model.md) | Authorization, prompt-injection handling, privacy rules |
 | [docs/roadmap.md](docs/roadmap.md) | Planned and partly built work (clearly marked as not implemented) |
