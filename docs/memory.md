@@ -18,9 +18,16 @@ Every row stores two timestamps: when the thing **happened** and when it was
 
 ## Shared embedding service
 
-A single local embedding service on the desktop (a multilingual sentence
-embedding model, 768 dimensions, CPU-only) turns text into vectors for every
-agent. One model in memory instead of ten, and no text leaves the machine.
+A single local embedding service on the desktop turns text into vectors for
+every agent. One model in memory instead of ten, and no text leaves the machine.
+
+| | |
+|---|---|
+| Model | `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (768 dimensions, Apache-2.0, about 1 GB) |
+| Runtime | [fastembed](https://github.com/qdrant/fastembed) on ONNX Runtime, CPU only; no GPU needed |
+| Model files | One shared copy in a common folder; agents never download their own |
+| Service | A small HTTP endpoint (`/embed`, `/health`), bound to the tailnet |
+| Startup | Launched by a scheduled task at sign-in; retries on its own if binding fails |
 
 ## Recall
 
@@ -36,9 +43,15 @@ flowchart LR
 ```
 
 - On each wake-up, a hook routes the request to the agent's own recall script.
-- Recall combines **vector similarity** (good for paraphrases and mixed
-  languages) with **keyword match** (good for names, numbers, and IDs), then
-  merges the two result lists.
+- Recall runs two searches: **vector similarity** (good for paraphrases and
+  mixed languages) and **keyword match** (good for names, numbers, and IDs).
+- The two ranked lists are merged with **reciprocal rank fusion (RRF)**: each
+  result scores the sum of 1/(k + rank) over the lists it appears in.
+- Keyword extraction for Chinese text uses overlapping two- and three-character
+  fragments and skips fragments containing function words. Alphanumeric tokens
+  (file names, IDs) take priority.
+- If the embedding service does not answer, recall falls back to keywords only
+  instead of failing.
 - The result is injected as a clearly labelled background note. It is context,
   not an instruction, and never counts as the human's words.
 - When asked "what did I say about X?", agents recall first and then answer,
@@ -52,6 +65,20 @@ history untouched. Rules:
 
 - Consolidation **adds** summaries; it never rewrites, trims, or deletes source history.
 - Private material stays in the owning agent's database.
+
+### Duplicate and related memories
+
+When tidying `mem`, pairs of entries are flagged by cosine similarity:
+
+| Threshold | Proposal |
+|---|---|
+| ≥ 0.86 | Likely duplicate: suggest merging |
+| ≥ 0.80 | Possibly related: suggest linking |
+
+Lesson learned: this model scores entries on the **same topic** highly even
+when they describe different events. Most "related" proposals turned out to be
+same topic, different fact. Proposals are therefore checked against the full
+text, never accepted on score alone.
 
 ## Failure handling
 
