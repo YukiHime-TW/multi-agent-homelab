@@ -69,6 +69,7 @@ Common rules:
 
 - Agents file review cards; they cannot mark a card approved.
 - The phone app answers with a key that lives only on the device.
+- Approve / reject actions on a review card require strong biometric authentication (fingerprint) on the phone, with no PIN fallback; choosing an option, free-text replies and checklist ticks do not.
 - The reply is delivered back as a message marked *from-partner-app*. It is
   valid for that single question.
 

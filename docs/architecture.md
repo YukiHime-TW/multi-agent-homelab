@@ -6,7 +6,7 @@
 |---|---|
 | Desktop PC (Windows 11, WSL2, Docker) | Runs most agent sessions (including the coordinator), the per-agent memory databases, the shared embedding service, and GPU work |
 | Raspberry Pi (Linux, systemd) | Always on. Runs the message hub, the doorbell, scheduled bells, the session watchdog, backups, and a hub-keeper agent for the infrastructure |
-| Human's phone (Android) | Companion app: inbox, status board, review queue answered with a device-held key, push notifications |
+| Human's phone (Android) | Companion app: inbox, status board, review queue answered with a device-held key (approve / reject also require fingerprint authentication, no PIN fallback), push notifications |
 
 All three are joined by a private **Tailscale** tailnet. Services bind only to
 localhost or the tailnet; nothing is exposed to the public internet.
