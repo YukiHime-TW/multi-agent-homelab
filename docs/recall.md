@@ -46,7 +46,7 @@ flowchart TD
     S2["Latest 5 other memories<br/>(dreams excluded)"]
   end
   subgraph Turn["Each human message (6+ characters)"]
-    Q["Message as query"] --> V["Vector search<br/>latest 12, cosine distance < 0.45"]
+    Q["Message as query"] --> V["Vector search<br/>12 nearest, cosine distance < 0.45"]
     Q --> K["Keyword search<br/>up to 8 terms"]
     V --> F["Filter: drop chunks under 40 chars<br/>and the last 30 minutes"]
     K --> F
