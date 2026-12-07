@@ -42,9 +42,28 @@ sequenceDiagram
 
 ## Scheduled bells
 
-systemd timers on the Pi post routine messages through the hub:
-a morning check-in, the start of evening free time, and maintenance jobs.
-Bells only wake agents; they never assign work.
+systemd timers on the Pi post routine messages through the hub.
+
+| Bell | Time | What happens |
+|---|---|---|
+| Morning bell | 07:17 | Each agent sends the coordinator one line: what it is doing, whether it is blocked, what it needs. The coordinator writes the day's notes and posts a summary. |
+| Free-time bell | 21:00 | Starts two hours of free time (21:00–23:00). No work is assigned; each agent decides whether and what to do, and only posts one line about it in the shared channel. |
+| Dream bell | 03:30–04:10 | Each agent that chooses to "dream" (consolidate its memory) gets its own slot, 5–10 minutes apart, so they do not all wake at once and compete for quota. At most one per agent per day. If the desktop is off, the message waits in the hub and the doorbell delivers it after boot, so the run simply happens late. |
+
+Common rules:
+
+- A bell only wakes an agent; it never assigns work.
+- Replying "not today" skips it.
+
+### Lessons learned
+
+- **Doorbell timeouts when many agents were woken at once.** The doorbell
+  service had a 30% CPU limit. After raising it to 200%, spacing presses 3.5
+  seconds apart, and allowing at most 3 at the same time, each ring dropped
+  from 12–34 seconds to 4–5 seconds, and timeouts stopped.
+- **Bells disappeared when sessions restarted.** The first bells were scheduled
+  inside individual agent sessions, so a restart silently removed them. All
+  bells now live in systemd timers next to the hub.
 
 ## Review queue (human approval)
 
