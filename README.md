@@ -41,6 +41,7 @@ or any conversation data.
 | [docs/memory.md](docs/memory.md) | Per-agent vector memory, hybrid recall, nightly dreaming |
 | [docs/session-watchdog.md](docs/session-watchdog.md) | Detecting and recovering archived agent sessions |
 | [docs/safety-model.md](docs/safety-model.md) | Authorization, prompt-injection handling, privacy rules |
+| [docs/roadmap.md](docs/roadmap.md) | Planned and partly built work (clearly marked as not implemented) |
 
 ## Design principles
 
